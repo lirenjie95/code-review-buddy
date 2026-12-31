@@ -13,7 +13,7 @@ code --install-extension code-review-buddy-*.vsix
 
 ```
 src/core      Pure logic: diff parsing, gaps, graph layout, resolving guides
-src/adapters  git, gh and the agents
+src/adapters  git, gh, glab and the agents
 src/review    Review workflow, prompts, cache
 src/ui        VS Code views, editors and commands
 src/webview   The commit graph, the guide canvas and the agent page

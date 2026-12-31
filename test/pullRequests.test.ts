@@ -27,7 +27,12 @@ function start(): PullRequests {
     if (!version) throw new Error("error connecting to api.github.com");
     return version;
   };
-  return new PullRequests(temp.repo, github, memory, ({ message }) => warnings.push(message));
+  return new PullRequests(
+    temp.repo,
+    async () => github,
+    memory,
+    ({ message }) => warnings.push(message),
+  );
 }
 
 /** Adds a commit to a pull request. */

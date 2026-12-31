@@ -1,3 +1,4 @@
+import type { Forge } from "../adapters/forge";
 import type { Discussion, Version } from "../core/discussions";
 import type { Answer, Gap, Scope } from "../core/explanations";
 import type { Guide } from "../core/guide";
@@ -210,9 +211,16 @@ export function questionPrompt(
   );
 }
 
-export function describeChange(target: ReviewTarget, change: Change, repository: string): string {
-  const name = target.kind === "commit" ? `commit ${target.sha}` : `pull request #${target.number}`;
-  return `${name}.\nRepository: ${repository}\nCompared revisions: ${change.base}..${change.head}`;
+export function describeChange(
+  target: ReviewTarget,
+  change: Change,
+  repository: string,
+  { noun, sign, agentHint }: Pick<Forge, "noun" | "sign" | "agentHint">,
+): string {
+  const name =
+    target.kind === "commit" ? `commit ${target.sha}` : `${noun} ${sign}${target.number}`;
+  const hint = agentHint ? ` ${agentHint}` : "";
+  return `${name}.${hint}\nRepository: ${repository}\nCompared revisions: ${change.base}..${change.head}`;
 }
 
 export function describeQuestion(question: string, revision: string, repository: string): string {

@@ -52,8 +52,9 @@ export interface PullRequestSummary {
   author: { login: string } | null;
   state: "OPEN" | "CLOSED" | "MERGED";
   isDraft: boolean;
-  additions: number;
-  deletions: number;
+  /** Not every forge tells them in a list. */
+  additions?: number;
+  deletions?: number;
 }
 
 /** What a pull request was when it was loaded. */

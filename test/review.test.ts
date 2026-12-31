@@ -48,8 +48,11 @@ beforeEach(() => {
   warnings = [];
   context = {
     repo: temp.repo,
-    pullRequests: new PullRequests(temp.repo, github, createMemory(), ({ message }) =>
-      warnings.push(message),
+    pullRequests: new PullRequests(
+      temp.repo,
+      async () => github,
+      createMemory(),
+      ({ message }) => warnings.push(message),
     ),
     storage: join(temp.directory, "storage"),
     slots: new AgentSlots(() => limit),

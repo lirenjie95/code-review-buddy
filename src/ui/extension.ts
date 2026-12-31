@@ -1,5 +1,7 @@
 import { rm } from "node:fs/promises";
 import * as vscode from "vscode";
+import { forgeOf } from "../adapters/forge";
+import type { GitRepo } from "../adapters/git";
 import type { FileChange, ReviewTarget } from "../core/model";
 import type { Part } from "../core/notes";
 import { AgentSlots } from "../review/agentSlots";
@@ -15,10 +17,10 @@ import { GraphView } from "./graphView";
 import { GuideCanvas } from "./guideCanvas";
 import { GuideController } from "./guideController";
 import { NotesView } from "./notesView";
-import { PullRequestsView } from "./pullRequestsView";
+import { PullRequestsView, titleOf } from "./pullRequestsView";
 import { Repositories } from "./repositories";
 import { ReviewController } from "./reviewController";
-import { editPrompt, maxAgents, onDidChangeSettings } from "./settings";
+import { editPrompt, gitlabHosts, maxAgents, onDidChangeSettings } from "./settings";
 import { reviewContexts, subjectContexts } from "./subjectContext";
 import { Threads } from "./threads";
 
@@ -82,7 +84,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       return reviews.followPushes();
     },
     openPullRequest: async (number?: number) => {
-      const chosen = number ?? (await askPullRequestNumber());
+      const chosen = number ?? (await askPullRequestNumber(requireRepository()));
       if (chosen) await open({ kind: "pullRequest", number: chosen });
     },
     openChanges: () => reviews.openChanges(),
@@ -134,11 +136,12 @@ export async function deactivate(): Promise<void> {
   await Promise.allSettled(controllers.map((controller) => controller.close()));
 }
 
-async function askPullRequestNumber(): Promise<number | undefined> {
+async function askPullRequestNumber(repo: GitRepo): Promise<number | undefined> {
+  const { noun } = await forgeOf(repo, gitlabHosts());
   const input = await vscode.window.showInputBox({
-    title: "Open Pull Request",
-    prompt: "Pull request number",
-    validateInput: (text) => (/^#?\d+$/.test(text.trim()) ? undefined : "Enter a number"),
+    title: `Open ${titleOf(noun)}`,
+    prompt: `Number of the ${noun}`,
+    validateInput: (text) => (/^[#!]?\d+$/.test(text.trim()) ? undefined : "Enter a number"),
   });
-  return input ? Number(input.trim().replace("#", "")) : undefined;
+  return input ? Number(input.trim().replace(/^[#!]/, "")) : undefined;
 }

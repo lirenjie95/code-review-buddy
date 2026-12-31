@@ -11,6 +11,8 @@ export interface Listing {
   found: Content;
   /** What the agent works on, or did since the last search, and was not found. */
   others: PullRequestSummary[];
+  /** Stands before the number of a pull request: GitLab writes !1. */
+  sign: string;
 }
 
 export type Content =

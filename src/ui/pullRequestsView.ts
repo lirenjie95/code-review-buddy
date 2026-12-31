@@ -1,10 +1,11 @@
 import * as vscode from "vscode";
-import { GitHub } from "../adapters/github";
+import { forgeOf } from "../adapters/forge";
 import type { PullRequestSummary, ReviewTarget } from "../core/model";
 import type { Review } from "../review/review";
 import type { Content, ToWebview } from "../webview/pullRequests/protocol";
 import { warnOutdated } from "./errors";
 import { ReviewListView } from "./reviewListView";
+import { gitlabHosts } from "./settings";
 
 const VIEW_ID = "reviewBuddy.pullRequests";
 
@@ -27,7 +28,9 @@ export class PullRequestsView extends ReviewListView<ToWebview> {
   /** Identifies the latest load. Only that one is shown. */
   private latest: symbol | undefined;
   private found = NOTHING;
-  /** What GitHub found last, and for which query. */
+  /** Stands before the numbers of what was found. */
+  private sign = "#";
+  /** What GitHub or GitLab found last, and for which query. */
   private answer: { query: string; found: Content } | undefined;
   /** What the agent worked on since the last search, in any repository. */
   private readonly followed = new Set<Review>();
@@ -43,11 +46,13 @@ export class PullRequestsView extends ReviewListView<ToWebview> {
   }
 
   async search(): Promise<void> {
+    const repo = this.repositories.current;
+    if (!repo) return;
+    const { noun, searchHelp } = await forgeOf(repo, gitlabHosts());
     const query = await vscode.window.showInputBox({
-      title: "Search Pull Requests",
+      title: `Search ${titleOf(noun)}s`,
       placeHolder: "123 or is:merged author:@me",
-      prompt:
-        "The number of a pull request or a stack, or GitHub search syntax. Empty lists open ones.",
+      prompt: searchHelp,
       value: this.query,
     });
     if (query !== undefined) await this.searchFor(query.trim());
@@ -135,7 +140,7 @@ export class PullRequestsView extends ReviewListView<ToWebview> {
       .filter(({ repo }) => repo.root === root)
       .flatMap(({ change }) => change.pullRequest ?? [])
       .filter(({ number }) => !numbers.has(number));
-    this.post({ type: "show", found, others });
+    this.post({ type: "show", found, others, sign: this.sign });
     this.showStates([...listed, ...others].map(({ number }) => `${number}`));
   }
 
@@ -148,26 +153,33 @@ export class PullRequestsView extends ReviewListView<ToWebview> {
     const { query, limit } = this;
     const repo = this.repositories.current;
     if (!repo) return NOTHING;
-    const github = new GitHub(repo);
+    const forge = await forgeOf(repo, gitlabHosts());
+    this.sign = forge.sign;
+    if (this.view) this.view.title = `${titleOf(forge.noun)}s`;
     const wanted = numberIn(query);
     if (wanted !== undefined) {
-      const found = await github.find(wanted);
+      const found = await forge.find(wanted);
       if (found && "pullRequests" in found) return { kind: "stack", stack: found, wanted };
       if (found) return { kind: "list", pullRequests: [found], hasMore: false };
     }
     // A number can also be part of a title.
-    const pullRequests = await github.list(query, limit);
-    if (pullRequests.length === 0) return { kind: "message", text: "No pull requests found." };
+    const pullRequests = await forge.list(query, limit);
+    if (pullRequests.length === 0) return { kind: "message", text: `No ${forge.noun}s found.` };
     return { kind: "list", pullRequests, hasMore: pullRequests.length >= limit };
   }
 }
 
 function numberIn(query: string): number | undefined {
-  const [, digits] = /^#?(\d+)$/.exec(query) ?? [];
+  const [, digits] = /^[#!]?(\d+)$/.exec(query) ?? [];
   return digits ? Number(digits) : undefined;
 }
 
 function pullRequestsIn(content: Content): PullRequestSummary[] {
   if (content.kind === "message") return [];
   return (content.kind === "stack" ? content.stack : content).pullRequests;
+}
+
+/** "merge request" as "Merge Request". */
+export function titleOf(noun: string): string {
+  return noun.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }

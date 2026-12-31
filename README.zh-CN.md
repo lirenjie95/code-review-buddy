@@ -52,7 +52,7 @@ _图中的演示提交给支付加上了重试。讲解指出：每次重试都�
 ### 🔎 其他
 
 - **不用守着等**：可以接连打开多个 commit 或 pull request，agent 会在后台继续。每一项前面的圆圈表示状态：灰色是还没讲解过，转圈是正在进行，绿色加对号是已经完成。正在处理的 pull request 会一直留在列表里，排在搜索结果之后。
-- **任意 commit 和 pull request**：浏览提交图，按提交信息、作者或哈希搜索，或者按编号查找 pull request，也可以一键列出自己 open 的 pull request。输入 stack 的编号，或其中任意一个 pull request 的编号，都能找到整个 [stack](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests-apis-and-webhooks)。
+- **任意 commit 和 pull request**：浏览提交图，按提交信息、作者或哈希搜索，或者按编号查找 pull request，也可以一键列出自己 open 的 pull request。输入 stack 的编号，或其中任意一个 pull request 的编号，都能找到整个 [stack](https://docs.github.com/en/pull-requests/reference/stacked-pull-requests-apis-and-webhooks)。GitLab 的 merge request 用法相同，只是没有 stack。
 - **原生 diff**：沿用你的主题、字体和快捷键。点 **Open File** 进入磁盘上的文件，可以跳转定义和编辑。
 - **隐藏测试**：一键隐藏测试代码，包括写在源文件里的测试，例如 Rust 的 `#[cfg(test)]` 模块。哪些算测试可以在设置里调整。
 - **只讲解新内容**：推送新提交或 rebase 之后，只有真正变化的部分需要重新讲解。刷新 pull request 列表即可跟进新的推送，刷新按钮会显示讲解和导览是否已是最新。

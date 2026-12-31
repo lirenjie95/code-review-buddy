@@ -1,12 +1,12 @@
 import { join } from "node:path";
 import * as vscode from "vscode";
-import { GitHub } from "../adapters/github";
+import { forgeOf } from "../adapters/forge";
 import type { AgentSlots } from "../review/agentSlots";
 import { type Memory, PullRequests } from "../review/pullRequests";
 import type { ReviewContextFactory } from "../review/review";
 import type { ContextFactory } from "../review/subject";
 import { reportErrors, warnOutdated } from "./errors";
-import { reviewSettings } from "./settings";
+import { gitlabHosts, reviewSettings } from "./settings";
 
 /** Connects subjects to VS Code. */
 export function subjectContexts(storage: string, slots: AgentSlots): ContextFactory {
@@ -19,7 +19,7 @@ export function subjectContexts(storage: string, slots: AgentSlots): ContextFact
   });
 }
 
-/** Also connects reviews to GitHub. */
+/** Also connects reviews to GitHub or GitLab. */
 export function reviewContexts(
   contextOf: ContextFactory,
   state: vscode.Memento,
@@ -30,6 +30,6 @@ export function reviewContexts(
   };
   return (repo, onChange) => ({
     ...contextOf(repo, onChange),
-    pullRequests: new PullRequests(repo, new GitHub(repo), memory, warnOutdated),
+    pullRequests: new PullRequests(repo, () => forgeOf(repo, gitlabHosts()), memory, warnOutdated),
   });
 }

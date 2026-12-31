@@ -1,7 +1,7 @@
 {
   "name": "code-review-buddy",
   "displayName": "Code Review Buddy",
-  "description": "Understand a commit or pull request faster: native diffs with AI explanations next to the code.",
+  "description": "Understand a commit or pull request faster: native diffs with AI explanations next to the code. For GitHub and GitLab.",
   "version": "0.1.5",
   "publisher": "ihciah",
   "private": true,

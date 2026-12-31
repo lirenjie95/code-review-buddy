@@ -68,6 +68,11 @@ export function testSettings(): TestSettings {
   return { files: read("tests.patterns"), inline: read("tests.inline") };
 }
 
+/** The hosts of GitLab that do not have it in their name. */
+export function gitlabHosts(): string[] {
+  return read("gitlab.hosts");
+}
+
 export function editPrompt(): Thenable<unknown> {
   return vscode.commands.executeCommand("workbench.action.openSettings", `${SECTION} prompt`);
 }

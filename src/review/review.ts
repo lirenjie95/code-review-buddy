@@ -1,3 +1,4 @@
+import type { Forge } from "../adapters/forge";
 import type { GitRepo } from "../adapters/git";
 import {
   digest,
@@ -35,6 +36,7 @@ export class Review extends Subject<ReviewRecord> {
     /** Reads what the target is right now. */
     private readonly load: () => Promise<Change>,
     private current: Change,
+    private readonly forge: Forge,
     context: ReviewContext,
     store: Store<ReviewRecord>,
     record: ReviewRecord,
@@ -46,7 +48,11 @@ export class Review extends Subject<ReviewRecord> {
     const store = storeOf(target, context);
     const load = () => resolve(target, context);
     const [change, record] = await Promise.all([load(), store.load()]);
-    const review = new Review(target, load, change, context, store, { hunks: {}, ...record });
+    const forge = await context.pullRequests.forge();
+    const review = new Review(target, load, change, forge, context, store, {
+      hunks: {},
+      ...record,
+    });
     await review.discussions.locate(change);
     return review;
   }
@@ -139,7 +145,7 @@ export class Review extends Subject<ReviewRecord> {
   }
 
   protected describe(): string {
-    return describeChange(this.target, this.current, this.repo.root);
+    return describeChange(this.target, this.current, this.repo.root, this.forge);
   }
 }
 

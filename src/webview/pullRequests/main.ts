@@ -10,6 +10,7 @@ declare function acquireVsCodeApi(): { postMessage(message: ToExtension): void }
 const vscode = acquireVsCodeApi();
 const list = new ReviewList(document.body, (message) => vscode.postMessage(message));
 let listing: Listing | undefined;
+let numberSign = "#";
 
 window.addEventListener("message", ({ data }: MessageEvent<ToWebview>) => {
   if (data.type === "show") listing = data;
@@ -18,7 +19,8 @@ window.addEventListener("message", ({ data }: MessageEvent<ToWebview>) => {
 });
 vscode.postMessage({ type: "ready" });
 
-function render({ found, others }: Listing): HTMLElement[] {
+function render({ found, others, sign }: Listing): HTMLElement[] {
+  numberSign = sign;
   const hasMore = found.kind === "list" && found.hasMore;
   const rows = [...renderFound(found), ...others.map((other) => renderPullRequest(other))];
   return hasMore ? [...rows, renderMore()] : rows;
@@ -38,12 +40,13 @@ function renderFound(content: Content): HTMLElement[] {
 function renderPullRequest(pullRequest: PullRequestSummary, position = ""): HTMLElement {
   const { number, title, additions, deletions, author } = pullRequest;
   const row = list.createRow(`${number}`);
-  const details = [position, `+${additions} −${deletions}`, author?.login];
-  row.title = `#${number} ${title}`;
+  const counts = additions === undefined ? "" : `+${additions} −${deletions}`;
+  const details = [position, counts, author?.login];
+  row.title = `${numberSign}${number} ${title}`;
   row.append(
     createIcon(iconOf(pullRequest)),
     list.createMark(`${number}`),
-    create("span", "title", create("span", "number", `#${number}`), ` ${title}`),
+    create("span", "title", create("span", "number", `${numberSign}${number}`), ` ${title}`),
     create("span", "details", details.filter(Boolean).join(" · ")),
   );
   return row;
