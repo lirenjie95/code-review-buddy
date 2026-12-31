@@ -103,23 +103,40 @@ The first time you open a change, the agent starts to explain it and finishes ev
 
 ## Settings
 
-| Setting                           | Default             | Meaning                                                                   |
-| --------------------------------- | ------------------- | ------------------------------------------------------------------------- |
-| `reviewBuddy.explain.scope`       | `important`         | `important`, `all`, or `overview` (notes on demand only)                  |
-| `reviewBuddy.explain.language`    | VS Code's language  | Language of everything the agent writes                                   |
-| `reviewBuddy.explain.prompt`      | see settings        | Instructions for the overview and the notes                               |
-| `reviewBuddy.guide.prompt`        | see settings        | Instructions for guides                                                   |
-| `reviewBuddy.guide.automatic`     | off                 | Also write a guide when you open a change that has none yet               |
-| `reviewBuddy.question.prompt`     | see settings        | Instructions for answers                                                  |
-| `reviewBuddy.tests.patterns`      | common conventions  | Globs of test files                                                       |
-| `reviewBuddy.tests.inline`        | Rust, Zig, C++      | What test code inside other files starts with, by glob                    |
-| `reviewBuddy.agent.kind`          | `claude`            | `claude`, `codex`, `antigravity`, `zcode` or `pi`                         |
-| `reviewBuddy.agent.maxParallel`   | `0` (no limit)      | How many agents may run at the same time. The others wait                 |
-| `reviewBuddy.agent.<kind>.path`   | found automatically | Executable of that agent. Empty looks in the `PATH` and in `~/.local/bin` |
-| `reviewBuddy.agent.<kind>.model`  | CLI default         | Model, for example `sonnet`. ZCode uses the one chosen in ZCode           |
-| `reviewBuddy.agent.<kind>.effort` | CLI default         | Effort level, for example `medium`. Not for ZCode                         |
+| Setting                             | Default             | Meaning                                                                   |
+| ----------------------------------- | ------------------- | ------------------------------------------------------------------------- |
+| `reviewBuddy.explain.scope`         | `important`         | `important`, `all`, or `overview` (notes on demand only)                  |
+| `reviewBuddy.explain.language`      | VS Code's language  | Language of everything the agent writes                                   |
+| `reviewBuddy.explain.prompt`        | see settings        | Instructions for the overview and the notes                               |
+| `reviewBuddy.guide.prompt`          | see settings        | Instructions for guides                                                   |
+| `reviewBuddy.guide.automatic`       | off                 | Also write a guide when you open a change that has none yet               |
+| `reviewBuddy.question.prompt`       | see settings        | Instructions for answers                                                  |
+| `reviewBuddy.tests.patterns`        | common conventions  | Globs of test files                                                       |
+| `reviewBuddy.tests.inline`          | Rust, Zig, C++      | What test code inside other files starts with, by glob                    |
+| `reviewBuddy.agent.kind`            | `claude`            | `claude`, `codex`, `antigravity`, `zcode` or `pi`                         |
+| `reviewBuddy.agent.maxParallel`     | `0` (no limit)      | How many agents may run at the same time. The others wait                 |
+| `reviewBuddy.agent.<kind>.path`     | found automatically | Executable of that agent. Empty looks in the `PATH` and in `~/.local/bin` |
+| `reviewBuddy.agent.claude.settings` | none                | Additional settings file for Claude Code, see below                       |
+| `reviewBuddy.agent.<kind>.model`    | CLI default         | Model, for example `sonnet`. ZCode uses the one chosen in ZCode           |
+| `reviewBuddy.agent.<kind>.effort`   | CLI default         | Effort level, for example `medium`. Not for ZCode                         |
 
 **Code Review Buddy: Configure Agent** shows the settings of the agents on one page.
+
+### Other models in Claude Code
+
+Claude Code can use any provider with an Anthropic-compatible API, as long as the model can call tools. If your own `~/.claude/settings.json` already selects one, there is nothing to do. To use one only for reviews, describe it in a file of its own, such as `~/.claude/review.json`, and choose that file under **Settings** on the page above:
+
+```json
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.example.com/anthropic",
+    "ANTHROPIC_AUTH_TOKEN": "your-api-key",
+    "ANTHROPIC_MODEL": "model-name"
+  }
+}
+```
+
+The file takes precedence over your own settings, and a **Model** on the page over the one in the file. The key stays in that file and out of the settings of VS Code.
 
 ## Contributing
 

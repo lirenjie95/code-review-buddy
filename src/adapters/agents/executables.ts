@@ -11,7 +11,7 @@ const EXTENSION = process.platform === "win32" ? ".exe" : "";
  * provide the executable.
  */
 export async function findExecutables(name: string): Promise<string[]> {
-  if (/[\\/]/.test(name)) return [resolve(homedir(), name.replace(/^~(?=[\\/])/, "."))];
+  if (/[\\/]/.test(name)) return [fromHome(name)];
   const path = (process.env.PATH ?? "").split(delimiter).filter(isAbsolute);
   // Installers of agents use this directory even if it is not in the `PATH`.
   const directories = new Set([...path, join(homedir(), ".local", "bin")]);
@@ -19,6 +19,11 @@ export async function findExecutables(name: string): Promise<string[]> {
   const files = [...directories].map((directory) => join(directory, file));
   const found = await Promise.all(files.map(isExecutable));
   return files.filter((_, i) => found[i]);
+}
+
+/** Makes a path that the user entered absolute, so that it never points into the reviewed code. */
+export function fromHome(path: string): string {
+  return resolve(homedir(), path.replace(/^~(?=[\\/])/, "."));
 }
 
 async function isExecutable(file: string): Promise<boolean> {

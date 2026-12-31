@@ -103,23 +103,40 @@ _图中的演示提交给支付加上了重试。讲解指出：每次重试都�
 
 ## 设置
 
-| 设置项                            | 默认值         | 含义                                                              |
-| --------------------------------- | -------------- | ----------------------------------------------------------------- |
-| `reviewBuddy.explain.scope`       | `important`    | `important`、`all`（全部）或 `overview`（只写总览，讲解按需生成） |
-| `reviewBuddy.explain.language`    | 跟随 VS Code   | Agent 输出的语言                                                  |
-| `reviewBuddy.explain.prompt`      | 见设置页       | 总览和讲解的要求                                                  |
-| `reviewBuddy.guide.prompt`        | 见设置页       | 导览的要求                                                        |
-| `reviewBuddy.guide.automatic`     | 关闭           | 打开还没有导览的变更时，自动写一份导览                            |
-| `reviewBuddy.question.prompt`     | 见设置页       | 回答的要求                                                        |
-| `reviewBuddy.tests.patterns`      | 常见约定       | 测试文件的 glob 规则                                              |
-| `reviewBuddy.tests.inline`        | Rust、Zig、C++ | 其他文件里的测试代码以什么开头，按 glob 配置                      |
-| `reviewBuddy.agent.kind`          | `claude`       | `claude`、`codex`、`antigravity`、`zcode` 或 `pi`                 |
-| `reviewBuddy.agent.maxParallel`   | `0`（不限制）  | 最多同时运行几个 agent，其余排队等待                              |
-| `reviewBuddy.agent.<kind>.path`   | 自动查找       | 该 agent 的可执行文件，留空则在 `PATH` 和 `~/.local/bin` 中查找   |
-| `reviewBuddy.agent.<kind>.model`  | CLI 默认值     | 模型，例如 `sonnet`。ZCode 使用 ZCode 里选定的模型                |
-| `reviewBuddy.agent.<kind>.effort` | CLI 默认值     | effort 级别，例如 `medium`。ZCode 不支持                          |
+| 设置项                              | 默认值         | 含义                                                              |
+| ----------------------------------- | -------------- | ----------------------------------------------------------------- |
+| `reviewBuddy.explain.scope`         | `important`    | `important`、`all`（全部）或 `overview`（只写总览，讲解按需生成） |
+| `reviewBuddy.explain.language`      | 跟随 VS Code   | Agent 输出的语言                                                  |
+| `reviewBuddy.explain.prompt`        | 见设置页       | 总览和讲解的要求                                                  |
+| `reviewBuddy.guide.prompt`          | 见设置页       | 导览的要求                                                        |
+| `reviewBuddy.guide.automatic`       | 关闭           | 打开还没有导览的变更时，自动写一份导览                            |
+| `reviewBuddy.question.prompt`       | 见设置页       | 回答的要求                                                        |
+| `reviewBuddy.tests.patterns`        | 常见约定       | 测试文件的 glob 规则                                              |
+| `reviewBuddy.tests.inline`          | Rust、Zig、C++ | 其他文件里的测试代码以什么开头，按 glob 配置                      |
+| `reviewBuddy.agent.kind`            | `claude`       | `claude`、`codex`、`antigravity`、`zcode` 或 `pi`                 |
+| `reviewBuddy.agent.maxParallel`     | `0`（不限制）  | 最多同时运行几个 agent，其余排队等待                              |
+| `reviewBuddy.agent.<kind>.path`     | 自动查找       | 该 agent 的可执行文件，留空则在 `PATH` 和 `~/.local/bin` 中查找   |
+| `reviewBuddy.agent.claude.settings` | 无             | Claude Code 的附加设置文件，见下文                                |
+| `reviewBuddy.agent.<kind>.model`    | CLI 默认值     | 模型，例如 `sonnet`。ZCode 使用 ZCode 里选定的模型                |
+| `reviewBuddy.agent.<kind>.effort`   | CLI 默认值     | effort 级别，例如 `medium`。ZCode 不支持                          |
 
 **Code Review Buddy: Configure Agent** 在一个页面里集中显示各 agent 的设置。
+
+### 在 Claude Code 里使用其他模型
+
+只要服务商提供兼容 Anthropic 的 API，且模型支持工具调用，Claude Code 就能使用。如果你的 `~/.claude/settings.json` 已经配置好了，无需任何操作。如果只想在 review 时使用，把配置单独写进一个文件，例如 `~/.claude/review.json`，然后在上述页面的 **Settings** 中选择它：
+
+```json
+{
+  "env": {
+    "ANTHROPIC_BASE_URL": "https://api.example.com/anthropic",
+    "ANTHROPIC_AUTH_TOKEN": "your-api-key",
+    "ANTHROPIC_MODEL": "model-name"
+  }
+}
+```
+
+这个文件优先于你自己的设置，页面上的 **Model** 又优先于文件里的模型。密钥只保存在这个文件里，不会进入 VS Code 的设置。
 
 ## 参与贡献
 

@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 import { AGENT_KINDS, AGENTS, type AgentKind, detectAgent } from "../adapters/agents/registry";
-import type { ToExtension, ToWebview } from "../webview/agents/protocol";
+import type { FileOption, ToExtension, ToWebview } from "../webview/agents/protocol";
 import { reportErrors } from "./errors";
 import { agentKind, agentOptions, chooseAgent, setAgentOption } from "./settings";
 import { loadPage } from "./webviewPage";
@@ -59,14 +59,14 @@ export class AgentPage {
       case "set":
         return setAgentOption(message.kind, message.option, message.value);
       case "browse":
-        return this.browse(message.kind);
+        return this.browse(message.kind, message.option);
     }
   }
 
-  private async browse(kind: AgentKind): Promise<void> {
-    const title = `Executable of ${AGENTS[kind].name}`;
+  private async browse(kind: AgentKind, option: FileOption): Promise<void> {
+    const title = `${option === "path" ? "Executable" : "Settings file"} of ${AGENTS[kind].name}`;
     const [file] = (await vscode.window.showOpenDialog({ title, openLabel: "Use" })) ?? [];
-    if (file) await setAgentOption(kind, "path", file.fsPath);
+    if (file) await setAgentOption(kind, option, file.fsPath);
   }
 
   private async detect(kind: AgentKind, path: string): Promise<void> {

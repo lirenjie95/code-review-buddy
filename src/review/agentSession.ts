@@ -128,8 +128,8 @@ export class AgentSession {
     signal.throwIfAborted();
 
     const agent = this.settings();
-    const { kind, model, effort } = agent;
-    const setup = fingerprint(kind, SYSTEM_PROMPT, ANSWER_SCHEMA, model, effort);
+    const { kind, settings, model, effort } = agent;
+    const setup = fingerprint(kind, SYSTEM_PROMPT, ANSWER_SCHEMA, settings, model, effort);
     if (this.conversation?.setup === setup) {
       try {
         return await this.runTurn(question, signal, agent, setup, this.conversation.id);

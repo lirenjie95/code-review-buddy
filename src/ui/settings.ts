@@ -48,7 +48,12 @@ export function agentKind(): AgentKind {
 export function agentOptions(kind: AgentKind): AgentOptions {
   const option = (name: AgentOption) =>
     AGENTS[kind].options.includes(name) ? read<string>(`agent.${kind}.${name}`) : "";
-  return { path: option("path"), model: option("model"), effort: option("effort") };
+  return {
+    path: option("path"),
+    settings: option("settings"),
+    model: option("model"),
+    effort: option("effort"),
+  };
 }
 
 export async function chooseAgent(kind: AgentKind): Promise<void> {

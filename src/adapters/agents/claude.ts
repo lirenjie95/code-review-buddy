@@ -7,6 +7,7 @@ import {
   SessionNotFoundError,
 } from "./agent";
 import { runCli, toError } from "./cli";
+import { fromHome } from "./executables";
 import { PartialAnswer } from "./partialAnswer";
 
 const ANSWER_TOOL = "StructuredOutput";
@@ -37,7 +38,7 @@ export const claude: Agent = {
   name: "Claude Code",
   command: "claude",
   website: "https://code.claude.com/docs",
-  options: ["path", "model", "effort"],
+  options: ["path", "settings", "model", "effort"],
 
   async run(turn, options) {
     const session = turn.session ?? randomUUID();
@@ -66,7 +67,8 @@ export const claude: Agent = {
   },
 };
 
-function buildArgs(turn: AgentTurn, session: string, { model, effort }: AgentOptions): string[] {
+function buildArgs(turn: AgentTurn, session: string, options: AgentOptions): string[] {
+  const { settings, model, effort } = options;
   return [
     "--print",
     // Full permissions, but none of the user's own instructions, hooks, plugins or MCP servers.
@@ -76,6 +78,8 @@ function buildArgs(turn: AgentTurn, session: string, { model, effort }: AgentOpt
     ...["--append-system-prompt", turn.systemPrompt],
     ...["--json-schema", JSON.stringify(turn.schema)],
     ...[turn.session ? "--resume" : "--session-id", session],
+    // Safe mode still applies its `env`, which can select another provider.
+    ...(settings ? ["--settings", fromHome(settings)] : []),
     ...(model ? ["--model", model] : []),
     ...(effort ? ["--effort", effort] : []),
   ];

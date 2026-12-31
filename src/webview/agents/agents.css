@@ -75,7 +75,7 @@ h1 {
   margin: 0;
 }
 
-.path {
+.file {
   display: flex;
   gap: 8px;
 }

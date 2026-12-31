@@ -3,7 +3,19 @@ import type { Detection } from "../../adapters/agents/registry";
 import { create } from "../dom";
 import type { AgentForm, ToExtension } from "./protocol";
 
-const LABELS: Record<AgentOption, string> = { path: "Path", model: "Model", effort: "Effort" };
+const LABELS: Record<AgentOption, string> = {
+  path: "Path",
+  settings: "Settings",
+  model: "Model",
+  effort: "Effort",
+};
+
+const PLACEHOLDERS: Record<AgentOption, string> = {
+  path: "", // Set by the detection.
+  settings: "Settings file, for example of another model provider",
+  model: "CLI default",
+  effort: "CLI default",
+};
 
 /** One agent: whether it is used, whether it is installed, and its options. */
 export class AgentCard {
@@ -66,15 +78,16 @@ export class AgentCard {
     const input = create("input");
     input.type = "text";
     input.spellcheck = false;
-    input.placeholder = option === "path" ? "" : "CLI default";
+    input.placeholder = PLACEHOLDERS[option];
     input.addEventListener("change", () =>
       this.post({ type: "set", kind, option, value: input.value.trim() }),
     );
     this.inputs.set(option, input);
     const label = create("label", "field", create("span", "", LABELS[option]), input);
-    if (option !== "path") return [label];
-    const browse = this.button("Browse…", () => this.post({ type: "browse", kind }));
-    return [create("div", "path", label, browse), this.others];
+    if (option !== "path" && option !== "settings") return [label];
+    const browse = this.button("Browse…", () => this.post({ type: "browse", kind, option }));
+    const row = create("div", "file", label, browse);
+    return option === "path" ? [row, this.others] : [row];
   }
 
   private set(path: string): void {

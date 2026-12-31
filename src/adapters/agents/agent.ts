@@ -1,4 +1,4 @@
-export type AgentOption = "path" | "model" | "effort";
+export type AgentOption = "path" | "settings" | "model" | "effort";
 
 /** What the user chose for an agent. Whatever is empty is left to its CLI. */
 export type AgentOptions = Record<AgentOption, string>;

@@ -701,6 +701,12 @@
           "scope": "machine",
           "markdownDescription": "Path of the Claude Code executable. Empty looks for `claude` in the `PATH` and in `~/.local/bin`."
         },
+        "reviewBuddy.agent.claude.settings": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Path of an additional [settings file](https://code.claude.com/docs/en/settings) for Claude Code. Its `env` can select another model provider with `ANTHROPIC_BASE_URL`, `ANTHROPIC_AUTH_TOKEN` and `ANTHROPIC_MODEL`. It takes precedence over your own settings. Empty uses only those."
+        },
         "reviewBuddy.agent.claude.model": {
           "type": "string",
           "default": "",

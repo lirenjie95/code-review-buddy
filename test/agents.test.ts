@@ -67,7 +67,7 @@ function prepare(messages: object[], { stderr = "", exitCode = 0 } = {}): void {
 
 function ask(kind: AgentKind, turn: Partial<AgentTurn> = {}, options = {}): Promise<unknown> {
   return runAgent(
-    { kind, path: CLI, model: "", effort: "", ...options },
+    { kind, path: CLI, settings: "", model: "", effort: "", ...options },
     {
       ...{ cwd: directory, prompt: "PROMPT", systemPrompt: "SYSTEM", schema: SCHEMA },
       signal: new AbortController().signal,
@@ -197,6 +197,20 @@ describe("runAgent", () => {
   ])("notices when %s does not know the session anymore", async (kind, messages, stderr) => {
     prepare(messages, { stderr, exitCode: 1 });
     await expect(ask(kind, { session: "s1" })).rejects.toThrow(SessionNotFoundError);
+  });
+
+  it("gives a settings file to Claude Code, but never one of the reviewed code", async () => {
+    vi.stubEnv("HOME", "/home/me");
+    prepare(TRANSCRIPTS.claude);
+    const settingsOf = async (settings: string) => {
+      await ask("claude", {}, { settings });
+      const { args } = call();
+      return args.includes("--settings") ? args[args.indexOf("--settings") + 1] : undefined;
+    };
+    expect(await settingsOf("")).toBeUndefined();
+    expect(await settingsOf("/etc/other.json")).toBe("/etc/other.json");
+    expect(await settingsOf("~/.claude/other.json")).toBe("/home/me/.claude/other.json");
+    expect(await settingsOf("other.json")).toBe("/home/me/other.json");
   });
 
   it("reports why an agent failed", async () => {

@@ -39,7 +39,7 @@ beforeEach(() => {
     questionInstructions: "Be brief.",
     agent: {
       ...{ kind: "claude", path: resolve("test/support/fakeClaude.mjs") },
-      ...{ model: "", effort: "" },
+      ...{ settings: "", model: "", effort: "" },
     },
   };
   onChange = () => {};
@@ -309,6 +309,10 @@ describe("Review", () => {
     expect(calls().map((c) => c.resumed)).toEqual([false, true, false, false, true]);
     expect(new Set(calls().map((c) => c.session)).size).toBe(3);
     expect(calls()[3].args.join(" ")).toContain("--model other");
+
+    settings = { ...settings, agent: { ...settings.agent, settings: "/other.json" } };
+    await review.explainHunk(hunk);
+    expect(calls().at(-1)).toMatchObject({ resumed: false });
   });
 
   it("starts a new conversation to regenerate the explanations, and keeps the guide", async () => {
