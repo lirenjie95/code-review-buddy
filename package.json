@@ -30,6 +30,8 @@
   "keywords": [
     "code review",
     "pull request",
+    "merge request",
+    "gitlab",
     "diff",
     "claude",
     "codex",
@@ -50,7 +52,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "Code Review Buddy runs git, gh and the CLI of a coding agent on the repository."
+      "description": "Code Review Buddy runs git, gh, glab and the CLI of a coding agent on the repository."
     },
     "virtualWorkspaces": false
   },
@@ -668,6 +670,14 @@
             "**/*.{cc,cpp,cxx,h,hh,hpp}": "^\\s*(?:TEST|TEST_F|TEST_P|TEST_CASE|TEST_SUITE|SCENARIO)\\s*\\("
           },
           "markdownDescription": "How to recognize test code inside other files: a regular expression for each glob pattern. A match starts a piece of test code, which goes on to the end of the block in braces or of the statement that follows. Comments and the contents of strings are never matched.\n\nYour entries are added to the defaults. Use the glob pattern of a default to replace it, with an empty value to turn it off."
+        },
+        "reviewBuddy.gitlab.hosts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Hosts of your own GitLab servers, for example `git.example.com`. Not needed if the host contains `gitlab`. If you signed in to `glab` with a port, include it, for example `git.example.com:8443`. Merge requests are read with the [GitLab CLI](https://docs.gitlab.com/cli/)."
         },
         "reviewBuddy.agent.kind": {
           "type": "string",

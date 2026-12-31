@@ -27,8 +27,15 @@ export async function forgeOf(repo: GitRepo, gitlabHosts: string[]): Promise<For
   const remotes = await repo.remotes();
   const named = (wanted: string) => remotes.find(({ name }) => name === wanted);
   const remote = named("upstream") ?? named("origin") ?? remotes[0];
-  const [host = ""] = locationOf(remote?.url ?? "").split("/");
-  const isGitLab =
-    host.includes("gitlab") || gitlabHosts.some((other) => other.trim().toLowerCase() === host);
-  return isGitLab ? new GitLab(repo) : new GitHub(repo);
+  const [host = "", ...path] = locationOf(remote?.url ?? "").split("/");
+  // Remotes do not tell the port of the website: that of SSH is another one.
+  const server = gitlabHosts.map(toHost).find((own) => own.replace(/:\d+$/, "") === host);
+  if (server?.includes(":")) return new GitLab(repo, { host: server, project: path.join("/") });
+  return server || host.includes("gitlab") ? new GitLab(repo) : new GitHub(repo);
+}
+
+/** Also accepts the address of the website. */
+function toHost(setting: string): string {
+  const address = setting.trim().toLowerCase();
+  return address.replace(/^https?:\/\//, "").replace(/\/.*$/, "");
 }

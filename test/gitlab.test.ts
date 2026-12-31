@@ -48,6 +48,23 @@ describe("forgeOf", () => {
   });
 });
 
+describe("a GitLab server with a port", () => {
+  it.each(["git.example.com:8443", "https://Git.example.com:8443/"])(
+    "is asked as %s",
+    async (own) => {
+      temp.git("remote", "add", "origin", "ssh://git@git.example.com:2222/acme/tools/widgets.git");
+      const run = vi.spyOn(processes, "run");
+      const forge = await forgeOf(temp.repo, [own]);
+      run.mockResolvedValue("[]");
+      await forge.list("", 30);
+      const [command, args, options] = run.mock.lastCall ?? [];
+      expect(command).toBe("glab");
+      expect(args?.[1]).toMatch(/^projects\/acme%2Ftools%2Fwidgets\/merge_requests\?/);
+      expect(options?.env).toMatchObject({ GITLAB_HOST: "git.example.com:8443" });
+    },
+  );
+});
+
 describe("GitLab", () => {
   it("lists merge requests, also more than GitLab returns at once", async () => {
     answer((path) => {

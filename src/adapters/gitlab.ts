@@ -39,7 +39,11 @@ export class GitLab implements Forge {
     "The number of a merge request, or text in the title or description. Also is:merged, is:closed, is:all, author:, assignee:, reviewer: and label:, for example: is:merged author:@me. Empty lists open ones.";
   readonly agentHint = "It is on GitLab, so use glab instead of gh.";
 
-  constructor(private readonly repo: GitRepo) {}
+  constructor(
+    private readonly repo: GitRepo,
+    /** Only needed for a port, because `glab` does not find such a server by the remotes. */
+    private readonly server?: { host: string; project: string },
+  ) {}
 
   async list(search: string, limit: number): Promise<PullRequestSummary[]> {
     const pages = Array.from({ length: Math.ceil(limit / PAGE_SIZE) }, (_, i) => {
@@ -69,10 +73,14 @@ export class GitLab implements Forge {
     return { base, head, pullRequest: toSummary(mergeRequest) };
   }
 
-  /** `glab` fills in the project, and finds the host and the token that belong to it. */
+  /** Unless told, `glab` finds the project, the host and the token by the remotes. */
   private async get<T extends object>(path: string): Promise<T> {
-    const args = ["api", `projects/:fullpath/merge_requests${path}`];
-    const options = { cwd: this.repo.root, env: { NO_PROMPT: "1" } };
+    const { host, project } = this.server ?? {};
+    const id = project ? encodeURIComponent(project) : ":fullpath";
+    const args = ["api", `projects/${id}/merge_requests${path}`];
+    // As an option of `glab api`, a host must not have a port.
+    const env = { NO_PROMPT: "1", ...(host && { GITLAB_HOST: host }) };
+    const options = { cwd: this.repo.root, env };
     const response: T | Failure = JSON.parse(await run("glab", args, options));
     // Some versions exit successfully even if GitLab refused the request.
     if ("message" in response || "error" in response) {

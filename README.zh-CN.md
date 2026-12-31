@@ -61,7 +61,7 @@ _图中的演示提交给支付加上了重试。讲解指出：每次重试都�
 
 ## 开始使用
 
-1. 安装以下任意一个 agent 并登录：[Claude Code](https://code.claude.com/docs)、[Codex](https://developers.openai.com/codex/cli)、[Antigravity](https://antigravity.google/docs/cli/)、[ZCode](https://github.com/zai-org/ZCode) 或 [Pi](https://pi.dev)。如果要看 pull request，还需要安装 [GitHub CLI](https://cli.github.com) 并运行 `gh auth login`。
+1. 安装以下任意一个 agent 并登录：[Claude Code](https://code.claude.com/docs)、[Codex](https://developers.openai.com/codex/cli)、[Antigravity](https://antigravity.google/docs/cli/)、[ZCode](https://github.com/zai-org/ZCode) 或 [Pi](https://pi.dev)。如果要看 pull request，还需要安装 [GitHub CLI](https://cli.github.com) 并运行 `gh auth login`。如果要看 GitLab 的 merge request，则安装 [GitLab CLI](https://docs.gitlab.com/cli/) 并运行 `glab auth login`。
 2. 安装 [**Code Review Buddy**](https://marketplace.visualstudio.com/items?itemName=ihciah.code-review-buddy)，打开一个包含 Git 仓库的文件夹。
 3. 如果用的不是 Claude Code，运行 **Code Review Buddy: Configure Agent** 选择你的 agent。页面会列出检测到的 agent；没检测到或检测到的不是你想用的，可以自己填写路径。
 4. 点击活动栏里的笑脸气泡图标，选择一个 commit 或 pull request。
@@ -103,21 +103,22 @@ _图中的演示提交给支付加上了重试。讲解指出：每次重试都�
 
 ## 设置
 
-| 设置项                            | 默认值         | 含义                                                              |
-| --------------------------------- | -------------- | ----------------------------------------------------------------- |
-| `reviewBuddy.explain.scope`       | `important`    | `important`、`all`（全部）或 `overview`（只写总览，讲解按需生成） |
-| `reviewBuddy.explain.language`    | 跟随 VS Code   | Agent 输出的语言                                                  |
-| `reviewBuddy.explain.prompt`      | 见设置页       | 总览和讲解的要求                                                  |
-| `reviewBuddy.guide.prompt`        | 见设置页       | 导览的要求                                                        |
-| `reviewBuddy.guide.automatic`     | 关闭           | 打开还没有导览的变更时，自动写一份导览                            |
-| `reviewBuddy.question.prompt`     | 见设置页       | 回答的要求                                                        |
-| `reviewBuddy.tests.patterns`      | 常见约定       | 测试文件的 glob 规则                                              |
-| `reviewBuddy.tests.inline`        | Rust、Zig、C++ | 其他文件里的测试代码以什么开头，按 glob 配置                      |
-| `reviewBuddy.agent.kind`          | `claude`       | `claude`、`codex`、`antigravity`、`zcode` 或 `pi`                 |
-| `reviewBuddy.agent.maxParallel`   | `0`（不限制）  | 最多同时运行几个 agent，其余排队等待                              |
-| `reviewBuddy.agent.<kind>.path`   | 自动查找       | 该 agent 的可执行文件，留空则在 `PATH` 和 `~/.local/bin` 中查找   |
-| `reviewBuddy.agent.<kind>.model`  | CLI 默认值     | 模型，例如 `sonnet`。ZCode 使用 ZCode 里选定的模型                |
-| `reviewBuddy.agent.<kind>.effort` | CLI 默认值     | effort 级别，例如 `medium`。ZCode 不支持                          |
+| 设置项                            | 默认值         | 含义                                                                                   |
+| --------------------------------- | -------------- | -------------------------------------------------------------------------------------- |
+| `reviewBuddy.explain.scope`       | `important`    | `important`、`all`（全部）或 `overview`（只写总览，讲解按需生成）                      |
+| `reviewBuddy.explain.language`    | 跟随 VS Code   | Agent 输出的语言                                                                       |
+| `reviewBuddy.explain.prompt`      | 见设置页       | 总览和讲解的要求                                                                       |
+| `reviewBuddy.guide.prompt`        | 见设置页       | 导览的要求                                                                             |
+| `reviewBuddy.guide.automatic`     | 关闭           | 打开还没有导览的变更时，自动写一份导览                                                 |
+| `reviewBuddy.question.prompt`     | 见设置页       | 回答的要求                                                                             |
+| `reviewBuddy.tests.patterns`      | 常见约定       | 测试文件的 glob 规则                                                                   |
+| `reviewBuddy.tests.inline`        | Rust、Zig、C++ | 其他文件里的测试代码以什么开头，按 glob 配置                                           |
+| `reviewBuddy.gitlab.hosts`        | 无             | 自建 GitLab 的域名，包含 `gitlab` 时无需填写。如果登录 `glab` 时带了端口，这里也要带上 |
+| `reviewBuddy.agent.kind`          | `claude`       | `claude`、`codex`、`antigravity`、`zcode` 或 `pi`                                      |
+| `reviewBuddy.agent.maxParallel`   | `0`（不限制）  | 最多同时运行几个 agent，其余排队等待                                                   |
+| `reviewBuddy.agent.<kind>.path`   | 自动查找       | 该 agent 的可执行文件，留空则在 `PATH` 和 `~/.local/bin` 中查找                        |
+| `reviewBuddy.agent.<kind>.model`  | CLI 默认值     | 模型，例如 `sonnet`。ZCode 使用 ZCode 里选定的模型                                     |
+| `reviewBuddy.agent.<kind>.effort` | CLI 默认值     | effort 级别，例如 `medium`。ZCode 不支持                                               |
 
 **Code Review Buddy: Configure Agent** 在一个页面里集中显示各 agent 的设置。
 
