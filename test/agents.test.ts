@@ -222,6 +222,16 @@ describe("runAgent", () => {
     await expect(ask(kind, { session: "s1" })).rejects.toThrow(SessionNotFoundError);
   });
 
+  it("keeps instructions of the reviewed code and of the user away from DeepSeek Harness", async () => {
+    prepare(TRANSCRIPTS.dsh);
+    await ask("dsh");
+    const { args } = call();
+    expect(args.indexOf("--patch")).toBeLessThan(args.indexOf("--json"));
+    const overlay = JSON.parse(readFileSync(args[args.indexOf("--patch") + 1], "utf8"));
+    expect(overlay).toContainEqual({ id: "agent-instructions", disabled: true });
+    expect(overlay).toContainEqual({ id: "skill-filesystem", disabled: true });
+  });
+
   it("reports why an agent failed", async () => {
     prepare([], { stderr: "Loading\nError: Not signed in\n", exitCode: 1 });
     await expect(ask("zcode")).rejects.toThrow(/^Not signed in$/);

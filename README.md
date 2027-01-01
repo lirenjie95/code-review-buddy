@@ -83,9 +83,9 @@ The first time you open a change, the agent starts to explain it and finishes ev
 | Claude Code, Pi    | Not loaded                           | Not loaded       |
 | Codex              | Not loaded                           | Loaded           |
 | Antigravity, ZCode | Loaded                               | Loaded           |
-| DeepSeek Harness   | Loaded                               | Loaded           |
+| DeepSeek Harness   | Only plugins                         | Loaded           |
 
-DeepSeek Harness runs your headless profile, which loads the instructions, skills and any plugins or MCP servers you configured in it.
+DeepSeek Harness runs your headless profile, with the plugins and MCP servers that you configured in it.
 
 ## Finding your way around the guide
 

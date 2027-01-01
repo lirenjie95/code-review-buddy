@@ -83,9 +83,9 @@ DeepSeek Harness 运行它的 headless profile，使用环境变量或 `~/.dsh/.
 | Claude Code、Pi    | 不加载                 | 不加载          |
 | Codex              | 不加载                 | 加载            |
 | Antigravity、ZCode | 加载                   | 加载            |
-| DeepSeek Harness   | 加载                   | 加载            |
+| DeepSeek Harness   | 只加载插件             | 加载            |
 
-DeepSeek Harness 运行你的 headless profile，会加载其中的指令、skills，以及你配置的插件和 MCP 服务器。
+DeepSeek Harness 运行你的 headless profile，会加载你在其中配置的插件和 MCP 服务器。
 
 ## 导览操作
 

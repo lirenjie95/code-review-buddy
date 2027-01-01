@@ -1,3 +1,5 @@
+import { writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import {
   type Agent,
   type AgentOptions,
@@ -23,6 +25,15 @@ type Message =
   | { type: "final"; reason: Reason | null; text: string }
   | { type: "error"; message: string };
 
+/** File in the agent's working directory with changes to the headless profile. */
+const OVERLAY_FILE = "dsh.json";
+
+/**
+ * Keeps out the user's own instructions and skills. Above all, `dsh` would otherwise follow every
+ * AGENTS.md next to the files it reads, also those of the reviewed code. It ignores unknown ids.
+ */
+const OVERLAY = ["agent-instructions", "skill-filesystem"].map((id) => ({ id, disabled: true }));
+
 export const dsh: Agent = {
   name: "DeepSeek Harness",
   command: "dsh",
@@ -37,7 +48,9 @@ async function runTurn(turn: AgentTurn, options: AgentOptions): Promise<string> 
   let text = "";
   let final: { reason: Reason | null; text: string } | undefined;
   let error: string | undefined;
-  const args = buildArgs(turn);
+  const overlay = join(turn.cwd, OVERLAY_FILE);
+  await writeFile(overlay, JSON.stringify(OVERLAY));
+  const args = buildArgs(turn, overlay);
   const stderr = await runCli<Message>(
     options.path,
     args,
@@ -65,10 +78,11 @@ async function runTurn(turn: AgentTurn, options: AgentOptions): Promise<string> 
   return final.text;
 }
 
-function buildArgs(turn: AgentTurn): string[] {
+function buildArgs(turn: AgentTurn, overlay: string): string[] {
   return [
     // The headless profile answers one task from stdin and prints JSON events.
-    ...["--profile", "headless", "--json"],
+    // Options of the launcher, such as the overlay, have to come first.
+    ...["--profile", "headless", "--patch", overlay, "--json"],
     ...(turn.session ? ["--session-id", turn.session] : []),
     "-",
   ];
