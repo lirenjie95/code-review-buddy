@@ -676,14 +676,16 @@
             "codex",
             "antigravity",
             "zcode",
-            "pi"
+            "pi",
+            "dsh"
           ],
           "enumItemLabels": [
             "Claude Code",
             "Codex",
             "Antigravity",
             "ZCode",
-            "Pi"
+            "Pi",
+            "DeepSeek Harness"
           ],
           "default": "claude",
           "scope": "machine",
@@ -764,6 +766,12 @@
           "type": "string",
           "default": "",
           "markdownDescription": "Effort level that Pi uses, for example `medium`. Empty uses the default of its CLI."
+        },
+        "reviewBuddy.agent.dsh.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "markdownDescription": "Path of the DeepSeek Harness executable. Empty looks for `dsh` in the `PATH` and in `~/.local/bin`."
         }
       }
     }

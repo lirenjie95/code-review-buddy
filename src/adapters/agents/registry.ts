@@ -4,11 +4,15 @@ import { type Agent, AgentNotFoundError, type AgentOptions, type AgentTurn } fro
 import { antigravity } from "./antigravity";
 import { claude } from "./claude";
 import { codex } from "./codex";
+import { dsh } from "./dsh";
 import { findExecutables } from "./executables";
 import { pi } from "./pi";
 import { zcode } from "./zcode";
 
-export const AGENTS = { claude, codex, antigravity, zcode, pi } satisfies Record<string, Agent>;
+export const AGENTS = { claude, codex, antigravity, zcode, pi, dsh } satisfies Record<
+  string,
+  Agent
+>;
 
 export type AgentKind = keyof typeof AGENTS;
 

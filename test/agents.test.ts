@@ -149,6 +149,19 @@ const TRANSCRIPTS: Record<AgentKind, object[]> = {
     },
     { type: "agent_settled" },
   ],
+  dsh: [
+    { type: "session", sessionId: "s1", cwd: "/" },
+    { type: "status", phase: "turn_start", turn: 1 },
+    { type: "status", phase: "step_start", turn: 1, step: 1 },
+    { type: "text", text: "I will look at {it}." },
+    { type: "tool_call", callId: "c1", tool: "bash", input: { command: "ls" } },
+    { type: "status", phase: "step_end", turn: 1, step: 1 },
+    { type: "status", phase: "step_start", turn: 1, step: 2 },
+    { type: "text", text: TEXT },
+    { type: "status", phase: "step_end", turn: 1, step: 2 },
+    { type: "status", phase: "turn_end", turn: 1, reason: { kind: "completed" } },
+    { type: "final", sessionId: "s1", reason: { kind: "completed" }, text: TEXT },
+  ],
 };
 
 describe.each(AGENT_KINDS)("%s", (kind) => {
@@ -168,7 +181,7 @@ describe.each(AGENT_KINDS)("%s", (kind) => {
     await ask(kind, { session: "s1" }, { model: "MODEL", effort: "EFFORT" });
     const args = call().args.join(" ");
     expect(args).toContain("s1");
-    expect(args).toMatch(/resume|--conversation|--session /);
+    expect(args).toMatch(/resume|--conversation|--session-id |--session /);
     const { options } = AGENTS[kind];
     expect(args.includes("MODEL")).toBe(options.includes("model"));
     expect(args.includes("EFFORT")).toBe(options.includes("effort"));
@@ -194,6 +207,16 @@ describe("runAgent", () => {
     ],
     ["zcode", [], "ZCode Built-in skipped (not-due)\nError: Session not found: s1"],
     ["pi", [], "No session found matching 's1'"],
+    [
+      "dsh",
+      [
+        {
+          type: "error",
+          message: 'session "s1" does not exist; omit --session-id to start a new Session',
+        },
+      ],
+      "",
+    ],
   ])("notices when %s does not know the session anymore", async (kind, messages, stderr) => {
     prepare(messages, { stderr, exitCode: 1 });
     await expect(ask(kind, { session: "s1" })).rejects.toThrow(SessionNotFoundError);
@@ -207,6 +230,18 @@ describe("runAgent", () => {
     const failed = { role: "assistant", content: [], stopReason: "error", errorMessage: "Busy" };
     prepare([{ type: "message_end", message: failed }]);
     await expect(ask("pi")).rejects.toThrow("Busy");
+    prepare(
+      [
+        {
+          type: "final",
+          sessionId: "s1",
+          reason: { kind: "error", error: { message: "No quota" } },
+          text: "",
+        },
+      ],
+      { exitCode: 1 },
+    );
+    await expect(ask("dsh")).rejects.toThrow("No quota");
     await expect(ask("pi", {}, { path: "/nonexistent/pi" })).rejects.toThrow(AgentNotFoundError);
   });
 

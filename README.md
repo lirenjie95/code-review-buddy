@@ -7,7 +7,7 @@
 <p align="center">
   <b>Understand a change before you judge it.</b><br>
   Your coding agent explains commits and pull requests right next to the code, in VS Code's own diff editor.
-  Works with Claude Code, Codex, Antigravity, ZCode and Pi.
+  Works with Claude Code, Codex, Antigravity, ZCode, Pi and DeepSeek Harness.
 </p>
 
 <p align="center">
@@ -61,10 +61,12 @@ Select code and choose **Ask About This Code**, or click the **+** beside a line
 
 ## Get started
 
-1. Install one of these agents and sign in: [Claude Code](https://code.claude.com/docs), [Codex](https://developers.openai.com/codex/cli), [Antigravity](https://antigravity.google/docs/cli/), [ZCode](https://github.com/zai-org/ZCode) or [Pi](https://pi.dev). For pull requests, also install the [GitHub CLI](https://cli.github.com) and run `gh auth login`.
+1. Install one of these agents and sign in: [Claude Code](https://code.claude.com/docs), [Codex](https://developers.openai.com/codex/cli), [Antigravity](https://antigravity.google/docs/cli/), [ZCode](https://github.com/zai-org/ZCode), [Pi](https://pi.dev) or [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). For pull requests, also install the [GitHub CLI](https://cli.github.com) and run `gh auth login`.
 2. Install [**Code Review Buddy**](https://marketplace.visualstudio.com/items?itemName=ihciah.code-review-buddy) and open a folder with a Git repository.
 3. Unless you use Claude Code, run **Code Review Buddy: Configure Agent** and choose your agent. The page shows which ones it found. If it found the wrong executable or none, enter the path.
 4. Click the smiling speech bubble in the activity bar and select a commit or a pull request.
+
+DeepSeek Harness runs its headless profile, which uses API keys from the environment or `~/.dsh/.env`; a sign-in saved in its app is not used.
 
 The first time you open a change, the agent starts to explain it and finishes even if you open something else. To cancel it, point at the spinning circle in the list and click the cross. Whatever is finished by then is kept. This uses your own plan or API key. To spend less, choose a smaller model on the same page, or set `reviewBuddy.explain.scope` to `overview` and right-click a change to **Explain This Change** when you need it.
 
@@ -81,6 +83,9 @@ The first time you open a change, the agent starts to explain it and finishes ev
 | Claude Code, Pi    | Not loaded                           | Not loaded       |
 | Codex              | Not loaded                           | Loaded           |
 | Antigravity, ZCode | Loaded                               | Loaded           |
+| DeepSeek Harness   | Loaded                               | Loaded           |
+
+DeepSeek Harness runs your headless profile, which loads the instructions, skills and any plugins or MCP servers you configured in it.
 
 ## Finding your way around the guide
 
@@ -113,11 +118,11 @@ The first time you open a change, the agent starts to explain it and finishes ev
 | `reviewBuddy.question.prompt`     | see settings        | Instructions for answers                                                  |
 | `reviewBuddy.tests.patterns`      | common conventions  | Globs of test files                                                       |
 | `reviewBuddy.tests.inline`        | Rust, Zig, C++      | What test code inside other files starts with, by glob                    |
-| `reviewBuddy.agent.kind`          | `claude`            | `claude`, `codex`, `antigravity`, `zcode` or `pi`                         |
+| `reviewBuddy.agent.kind`          | `claude`            | `claude`, `codex`, `antigravity`, `zcode`, `pi` or `dsh`                  |
 | `reviewBuddy.agent.maxParallel`   | `0` (no limit)      | How many agents may run at the same time. The others wait                 |
 | `reviewBuddy.agent.<kind>.path`   | found automatically | Executable of that agent. Empty looks in the `PATH` and in `~/.local/bin` |
-| `reviewBuddy.agent.<kind>.model`  | CLI default         | Model, for example `sonnet`. ZCode uses the one chosen in ZCode           |
-| `reviewBuddy.agent.<kind>.effort` | CLI default         | Effort level, for example `medium`. Not for ZCode                         |
+| `reviewBuddy.agent.<kind>.model`  | CLI default         | Model, for example `sonnet`. ZCode and DeepSeek Harness use their own     |
+| `reviewBuddy.agent.<kind>.effort` | CLI default         | Effort level, for example `medium`. Not for ZCode or DeepSeek Harness     |
 
 **Code Review Buddy: Configure Agent** shows the settings of the agents on one page.
 

@@ -7,7 +7,7 @@
 <p align="center">
   <b>先看懂改动，再下判断。</b><br>
   在 VS Code 原生 diff 编辑器里，让你的 coding agent 就在代码旁边讲解 commit 和 pull request。
-  支持 Claude Code、Codex、Antigravity、ZCode 和 Pi。
+  支持 Claude Code、Codex、Antigravity、ZCode、Pi 和 DeepSeek Harness。
 </p>
 
 <p align="center">
@@ -61,10 +61,12 @@ _图中的演示提交给支付加上了重试。讲解指出：每次重试都�
 
 ## 开始使用
 
-1. 安装以下任意一个 agent 并登录：[Claude Code](https://code.claude.com/docs)、[Codex](https://developers.openai.com/codex/cli)、[Antigravity](https://antigravity.google/docs/cli/)、[ZCode](https://github.com/zai-org/ZCode) 或 [Pi](https://pi.dev)。如果要看 pull request，还需要安装 [GitHub CLI](https://cli.github.com) 并运行 `gh auth login`。
+1. 安装以下任意一个 agent 并登录：[Claude Code](https://code.claude.com/docs)、[Codex](https://developers.openai.com/codex/cli)、[Antigravity](https://antigravity.google/docs/cli/)、[ZCode](https://github.com/zai-org/ZCode)、[Pi](https://pi.dev) 或 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)。如果要看 pull request，还需要安装 [GitHub CLI](https://cli.github.com) 并运行 `gh auth login`。
 2. 安装 [**Code Review Buddy**](https://marketplace.visualstudio.com/items?itemName=ihciah.code-review-buddy)，打开一个包含 Git 仓库的文件夹。
 3. 如果用的不是 Claude Code，运行 **Code Review Buddy: Configure Agent** 选择你的 agent。页面会列出检测到的 agent；没检测到或检测到的不是你想用的，可以自己填写路径。
 4. 点击活动栏里的笑脸气泡图标，选择一个 commit 或 pull request。
+
+DeepSeek Harness 运行它的 headless profile，使用环境变量或 `~/.dsh/.env` 里的 API key，不使用 App 里保存的登录。
 
 第一次打开某个变更时，agent 会自动开始讲解，切到别的变更也会继续完成。想中途取消，把鼠标移到列表里转动的圆圈上，点出现的叉即可，已经完成的部分会保留。消耗的是你自己的套餐或 API 额度。想节省用量，可以在同一页面换成更小的模型，或者把 `reviewBuddy.explain.scope` 设为 `overview`，需要时再右键某处改动选择 **Explain This Change**。
 
@@ -81,6 +83,9 @@ _图中的演示提交给支付加上了重试。讲解指出：每次重试都�
 | Claude Code、Pi    | 不加载                 | 不加载          |
 | Codex              | 不加载                 | 加载            |
 | Antigravity、ZCode | 加载                   | 加载            |
+| DeepSeek Harness   | 加载                   | 加载            |
+
+DeepSeek Harness 运行你的 headless profile，会加载其中的指令、skills，以及你配置的插件和 MCP 服务器。
 
 ## 导览操作
 
@@ -113,11 +118,11 @@ _图中的演示提交给支付加上了重试。讲解指出：每次重试都�
 | `reviewBuddy.question.prompt`     | 见设置页       | 回答的要求                                                        |
 | `reviewBuddy.tests.patterns`      | 常见约定       | 测试文件的 glob 规则                                              |
 | `reviewBuddy.tests.inline`        | Rust、Zig、C++ | 其他文件里的测试代码以什么开头，按 glob 配置                      |
-| `reviewBuddy.agent.kind`          | `claude`       | `claude`、`codex`、`antigravity`、`zcode` 或 `pi`                 |
+| `reviewBuddy.agent.kind`          | `claude`       | `claude`、`codex`、`antigravity`、`zcode`、`pi` 或 `dsh`          |
 | `reviewBuddy.agent.maxParallel`   | `0`（不限制）  | 最多同时运行几个 agent，其余排队等待                              |
 | `reviewBuddy.agent.<kind>.path`   | 自动查找       | 该 agent 的可执行文件，留空则在 `PATH` 和 `~/.local/bin` 中查找   |
-| `reviewBuddy.agent.<kind>.model`  | CLI 默认值     | 模型，例如 `sonnet`。ZCode 使用 ZCode 里选定的模型                |
-| `reviewBuddy.agent.<kind>.effort` | CLI 默认值     | effort 级别，例如 `medium`。ZCode 不支持                          |
+| `reviewBuddy.agent.<kind>.model`  | CLI 默认值     | 模型，例如 `sonnet`。ZCode 和 DeepSeek Harness 使用各自的设置     |
+| `reviewBuddy.agent.<kind>.effort` | CLI 默认值     | effort 级别，例如 `medium`。ZCode 和 DeepSeek Harness 不支持      |
 
 **Code Review Buddy: Configure Agent** 在一个页面里集中显示各 agent 的设置。
 
