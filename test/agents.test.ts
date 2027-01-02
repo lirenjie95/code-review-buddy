@@ -8,7 +8,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { contributes } from "../package.json";
@@ -200,7 +200,6 @@ describe("runAgent", () => {
   });
 
   it("gives a settings file to Claude Code, but never one of the reviewed code", async () => {
-    vi.stubEnv("HOME", "/home/me");
     prepare(TRANSCRIPTS.claude);
     const settingsOf = async (settings: string) => {
       await ask("claude", {}, { settings });
@@ -208,9 +207,10 @@ describe("runAgent", () => {
       return args.includes("--settings") ? args[args.indexOf("--settings") + 1] : undefined;
     };
     expect(await settingsOf("")).toBeUndefined();
-    expect(await settingsOf("/etc/other.json")).toBe("/etc/other.json");
-    expect(await settingsOf("~/.claude/other.json")).toBe("/home/me/.claude/other.json");
-    expect(await settingsOf("other.json")).toBe("/home/me/other.json");
+    const elsewhere = resolve("/etc/other.json");
+    expect(await settingsOf(elsewhere)).toBe(elsewhere);
+    expect(await settingsOf("~/.claude/other.json")).toBe(join(homedir(), ".claude/other.json"));
+    expect(await settingsOf("other.json")).toBe(join(homedir(), "other.json"));
   });
 
   it("reports why an agent failed", async () => {
