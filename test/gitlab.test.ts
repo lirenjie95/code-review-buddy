@@ -121,6 +121,12 @@ describe("GitLab", () => {
     expect(await gitlab.find(8)).toBeUndefined();
   });
 
+  it("leaves the warning of glab about its own options out of an error", async () => {
+    const warning = "DEPRECATION WARNING: The environment variable NO_PROMPT has been deprecated.";
+    vi.spyOn(processes, "run").mockRejectedValue(new Error(`${warning}\nglab: 404 Not found`));
+    await expect(new GitLab(temp.repo).resolve(7)).rejects.toThrow(/^glab: 404 Not found$/);
+  });
+
   it("reports what went wrong, even if glab does not fail", async () => {
     const gitlab = new GitLab(temp.repo);
     answer(() => ({ message: "404 Not found" }));

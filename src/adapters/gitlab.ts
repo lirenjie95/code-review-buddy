@@ -79,9 +79,13 @@ export class GitLab implements Forge {
     const id = project ? encodeURIComponent(project) : ":fullpath";
     const args = ["api", `projects/${id}/merge_requests${path}`];
     // As an option of `glab api`, a host must not have a port.
-    const env = { NO_PROMPT: "1", ...(host && { GITLAB_HOST: host }) };
+    // Older versions only know NO_PROMPT. Newer ones warn about it with every error.
+    const env = { GLAB_NO_PROMPT: "1", NO_PROMPT: "1", ...(host && { GITLAB_HOST: host }) };
     const options = { cwd: this.repo.root, env };
-    const response: T | Failure = JSON.parse(await run("glab", args, options));
+    const output = await run("glab", args, options).catch((error: Error) => {
+      throw new Error(error.message.replace(/^DEPRECATION WARNING:.*\n/gm, ""), { cause: error });
+    });
+    const response: T | Failure = JSON.parse(output);
     // Some versions exit successfully even if GitLab refused the request.
     if ("message" in response || "error" in response) {
       const { message, error } = response as Failure;
